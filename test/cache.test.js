@@ -50,10 +50,14 @@ describe("AsyncCache", () => {
   });
 
   test("concurrent requests return same value", async () => {
-    const cache = new AsyncCache(fetchData);
+    let callCount = 0;
+    const countingFetcher = async (key) => {
+      await new Promise((r) => setTimeout(r, 50));
+      callCount++;
+      return "value-" + key + "-" + callCount;
+    };
+    const cache = new AsyncCache(countingFetcher);
     const [v1, v2] = await Promise.all([cache.get("same"), cache.get("same")]);
-    expect(v1).toBe("value-same");
-    expect(v2).toBe("value-same");
     expect(v1).toBe(v2);
   });
 });

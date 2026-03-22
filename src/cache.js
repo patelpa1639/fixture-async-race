@@ -2,7 +2,6 @@ class AsyncCache {
   constructor(fetcher) {
     this.fetcher = fetcher;
     this.cache = new Map();
-    this.pending = new Map();
   }
 
   async get(key) {
@@ -13,19 +12,9 @@ class AsyncCache {
       return entry.value;
     }
 
-    // Deduplicate in-flight requests
-    if (this.pending.has(key)) {
-      return this.pending.get(key);
-    }
-
-    const promise = this.fetcher(key).then((value) => {
-      this.cache.set(key, { value, expiry: null });
-      this.pending.delete(key);
-      return value;
-    });
-
-    this.pending.set(key, promise);
-    return promise;
+    const value = await this.fetcher(key);
+    this.cache.set(key, { value, expiry: null });
+    return value;
   }
 
   set(key, value, ttl) {
