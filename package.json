@@ -1,0 +1,11 @@
+{
+  "name": "fixture-async-race",
+  "version": "1.0.0",
+  "description": "Test fixture: async cache race condition",
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}
